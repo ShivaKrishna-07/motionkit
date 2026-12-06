@@ -1,0 +1,54 @@
+{
+  "name": "motionkit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "studio": "remotion studio src/index.ts",
+    "check": "tsc --noEmit",
+    "new": "node scripts/new.mjs",
+    "stills": "node scripts/stills.mjs",
+    "render": "node scripts/render.mjs",
+    "finish": "node scripts/finish.mjs",
+    "voice": "node scripts/voice.mjs",
+    "voices": "node scripts/voices.mjs",
+    "music": "node scripts/music.mjs",
+    "analyze-music": "node scripts/analyze-music.mjs",
+    "edit-music": "node scripts/edit-music.mjs",
+    "footage": "node scripts/footage.mjs",
+    "transcribe": "node scripts/transcribe.mjs",
+    "export": "node scripts/export.mjs",
+    "frames": "node scripts/frames.mjs",
+    "sfx": "node scripts/sfx.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "3.8.1",
+    "@remotion/bundler": "4.0.539",
+    "@remotion/cli": "4.0.539",
+    "@remotion/google-fonts": "4.0.539",
+    "@remotion/install-whisper-cpp": "4.0.539",
+    "@remotion/media": "4.0.539",
+    "@remotion/media-utils": "4.0.539",
+    "@remotion/motion-blur": "4.0.539",
+    "@remotion/noise": "4.0.539",
+    "@remotion/paths": "4.0.539",
+    "@remotion/renderer": "4.0.539",
+    "@remotion/shapes": "4.0.539",
+    "@remotion/transitions": "4.0.539",
+    "kokoro-js": "1.2.1",
+    "lucide-react": "0.475.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.539",
+    "sharp": "^0.34.4"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.2",
+    "typescript": "^5.8.3"
+  },
+  "description": "Motion graphics videos in code: Remotion, a voice-timed clock, a themed component kit, free local voice (Kokoro) or ElevenLabs, ffmpeg footage and export tools, and instructions for AI agents.",
+  "engines": {
+    "node": ">=20.11"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+out/
+renders/
+.env
+
+# Prodo's films use client media and recordings that aren't cleared for a public repo. Remove this line if the
+# repo is private and you want them in it.
+public/prodo/
+
+# Tools and models npm run setup downloads (whisper.cpp, Kokoro)
+.cache/
+whisper-bin-x64.zip
