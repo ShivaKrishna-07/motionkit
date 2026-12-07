@@ -10,3 +10,7 @@ public/prodo/
 # Tools and models npm run setup downloads (whisper.cpp, Kokoro)
 .cache/
 whisper-bin-x64.zip
+# Mixkit tracks may be used in videos but not shared as files on their own; each film's public/<film>/README.md
+# says which track to download
+public/*/audio/track.mp3
+public/*/audio/music-edit.wav

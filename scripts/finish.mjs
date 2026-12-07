@@ -1,11 +1,13 @@
 // Finishes a render: two-pass loudness normalisation to -14 LUFS (the streaming level, true peak -1.5 dB) with
-// the picture copied untouched, saved in renders/; a review sheet (a frame every 2 s); and, when the film has a
-// recorded voice, how far it sits above the music and whether any sound effect jumps over a word. Free.
+// the picture copied untouched, saved in renders/; a review sheet (a frame every second); then what a viewer would
+// feel is wrong: a poor first frame, near-empty frames, stretches where nothing new appears, dead air in the voice,
+// silence between lines, and any sound effect that jumps over a word. Free.
 // Usage: node scripts/finish.mjs <film> [--id Composition] [--name file.mp4]
 import fs from "node:fs";
 import path from "node:path";
-import { args, fail, loadFilm, root, spokenLines } from "./lib/film.mjs";
+import { args, fail, loadFilm, pacingNotes, root, spokenLines } from "./lib/film.mjs";
 import { contactSheets, ffmpeg, readAudio } from "./lib/media.mjs";
+import { pictureNotes } from "./lib/picture.mjs";
 
 const { plain, flags } = args();
 const film = await loadFilm(plain[0]);
@@ -34,19 +36,30 @@ if (!m || m.input_i === "-inf") {
   console.log(`saved ${path.relative(root, output)} (${(fs.statSync(output).size / 1e6).toFixed(1)} MB)`);
 }
 
-// 3. Review sheet: a frame every 2 seconds
+// 3. Review sheet: a frame every second, so a scene that holds too long shows as a run of the same frame
 const review = path.join(root, "out", "review", id);
 fs.rmSync(review, { recursive: true, force: true });
 fs.mkdirSync(review, { recursive: true });
 // Remotion's slim ffmpeg has no fps filter; -r on the output samples the frames
-ffmpeg(["-v", "error", "-i", output, "-vf", "scale=480:-2", "-r", "0.5", "-q:v", "4", path.join(review, "r%03d.jpg")]);
+ffmpeg(["-v", "error", "-i", output, "-vf", "scale=480:-2", "-r", "1", "-q:v", "4", path.join(review, "r%03d.jpg")]);
 const shots = fs.readdirSync(review).filter((f) => f.endsWith(".jpg")).sort();
-const sheets = await contactSheets(shots.map((f, i) => ({ file: path.join(review, f), label: `${i * 2}s` })), path.join(root, "out", `${id}-review`), { cols: 6, width: 320, per: 60 });
+const sheets = await contactSheets(shots.map((f, i) => ({ file: path.join(review, f), label: `${i}s` })), path.join(root, "out", `${id}-review`), { cols: 6, width: 320, per: 60 });
 console.log(`review: ${sheets.map((s) => path.relative(root, s)).join(", ")}`);
 
-// 4. Voice over music: loudness while the voice speaks against the gaps, and per line whether anything jumped over it
+// 4. The picture and the pacing
+const notes = [...pictureNotes(output), ...pacingNotes(film.timeline, { music: film.hasMusic })];
+const report = () => {
+  if (!notes.length) return console.log("\nNothing to fix in pacing, picture or sound.");
+  console.log("\nTo fix before it's done (craft.md → Pacing):");
+  for (const n of notes) console.log(`- ${n}`);
+};
+
+// 5. Voice over music: loudness while the voice speaks against the gaps, and per line whether anything jumped over it
 const spoken = spokenLines(film.timeline).filter((l) => !l.estimated);
-if (!m || !spoken.length) process.exit(0);
+if (!m || !spoken.length) {
+  report();
+  process.exit(0);
+}
 const RATE = 11025;
 const [pcm] = readAudio(output, { rate: RATE, channels: 1 });
 const rms = (a, b) => {
@@ -59,6 +72,8 @@ const spans = spoken.map((l) => [l.start, l.end]);
 const gaps = spans.slice(1).map(([a], i) => [spans[i][1] + 0.3, a - 0.3]).filter(([a, b]) => b - a > 0.4);
 const avg = (list) => list.reduce((t, [a, b]) => t + rms(a, b), 0) / Math.max(1, list.length);
 console.log(`while the voice speaks: ${avg(spans).toFixed(1)} dB · between lines: ${gaps.length ? avg(gaps).toFixed(1) + " dB" : "no gaps"}`);
+// Below about -60 dB nothing is playing at all: every pause is a dropout to the ear
+if (gaps.length && avg(gaps) < -60) notes.push(`nothing plays between the lines (${avg(gaps).toFixed(0)} dB): add music (node scripts/bed.mjs ${film.name} is free) or close the gaps`);
 const win = (t) => {
   let sum = 0;
   const a = Math.floor(t * RATE);
@@ -74,3 +89,4 @@ for (const l of spoken) {
   // More than ~4 dB over the voice's own peaks means something (usually a sound effect) covered a word
   console.log(`${l.id.padEnd(12)} voice ${peaks.toFixed(1)} dB · loudest ${loudest.toFixed(1)} (${(loudest - peaks).toFixed(1)} over)${loudest - peaks > 4 ? "  ← something covers the voice here" : ""}`);
 }
+report();

@@ -36,12 +36,15 @@ export async function loadFilm(name) {
   if (!fs.existsSync(settings)) fail(`There's no film at src/projects/${name} (a film folder has a settings.js)`);
   const { FILM } = await import(pathToFileURL(settings).href);
   const load = async (file) => (fs.existsSync(path.join(dir, file)) ? import(pathToFileURL(path.join(dir, file)).href) : null);
+  const musicFile = path.join(root, "public", FILM.music ?? `${FILM.audio}/music.mp3`);
   return {
     name,
     dir,
     ...FILM,
     audioDir: path.join(root, "public", FILM.audio),
-    musicFile: path.join(root, "public", FILM.music ?? `${FILM.audio}/music.mp3`),
+    musicFile,
+    /** music: null means the film plays none, whatever files are in its folder */
+    hasMusic: FILM.music !== null && fs.existsSync(musicFile),
     timeline: await load("timeline.js"),
     script: await load("script.js"),
     musicPlan: (await load("music-plan.js"))?.MUSIC_PLAN ?? null,
@@ -73,6 +76,33 @@ export function env(key) {
 /** Every voice line a film's timeline places, in film seconds (engine timelines and hand-built ones alike) */
 export function spokenLines(timeline) {
   return timeline.SCENES.flatMap((s) => s.lines.map((l) => ({ id: l.id, start: s.start + l.start, end: s.start + l.end, estimated: Boolean(l.estimated) })));
+}
+
+/**
+ * Where a film's voice leaves dead air: a late first line, long gaps between lines, a long wait after the last one,
+ * and how little of the film the voice covers. Music carries a pause, so a film with music may breathe longer; a
+ * film without it goes silent in every gap. Long gaps almost always mean a script too short for the film's length,
+ * padded out with `min` or `seconds`; the fix is more script or a shorter film, never padding.
+ */
+export function pacingNotes(timeline, { music = false } = {}) {
+  const lines = spokenLines(timeline).sort((a, b) => a.start - b.start);
+  if (!lines.length) return [];
+  const limit = music ? { start: 6, gap: 3, after: 4, voiced: 0.45 } : { start: 2, gap: 1.5, after: 3, voiced: 0.7 };
+  const why = music ? "" : " (no music, so it's silence)";
+  const sceneAt = (t) => timeline.SCENES.find((s) => t >= s.start && t < s.start + s.length)?.id ?? "?";
+  const notes = [];
+  if (lines[0].start > limit.start) notes.push(`the voice starts ${lines[0].start.toFixed(1)} s in${why}`);
+  let end = lines[0].end;
+  let last = lines[0].id;
+  for (const l of lines.slice(1)) {
+    if (l.start - end > limit.gap) notes.push(`${(l.start - end).toFixed(1)} s with no voice between "${last}" and "${l.id}" (${end.toFixed(1)}–${l.start.toFixed(1)} s, scene ${sceneAt(end + 0.01)})${why}`);
+    if (l.end > end) [end, last] = [l.end, l.id];
+  }
+  const after = timeline.TOTAL_SECONDS - end;
+  if (after > limit.after) notes.push(`${after.toFixed(1)} s after the last line; the call to action needs 1.5 to 3`);
+  const voiced = lines.reduce((s, l) => s + (l.end - l.start), 0) / timeline.TOTAL_SECONDS;
+  if (voiced < limit.voiced) notes.push(`the voice covers ${Math.round(voiced * 100)}% of the film: write more script (about 2 words per second of film) or make the film shorter`);
+  return notes;
 }
 
 /** Where downloaded speech models live (Kokoro, the aligner), inside the repo but not in git */

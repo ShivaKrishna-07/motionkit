@@ -6,11 +6,11 @@
 
 | File | What it is |
 |---|---|
-| `settings.js` | For the scripts. It exports `FILM` with these fields: `id` (the main composition), `audio` (its sound folder under `public/`), `music` (a music file under `public/`, or `null`) and `output` (the finished file's name in `renders/`). |
+| `settings.js` | For the scripts. It exports `FILM` with these fields: `id` (the main composition), `audio` (its sound folder under `public/`), `music` (a music file under `public/`: the user's track or the bed from `bed.mjs`; `null` for none) and `output` (the finished file's name in `renders/`). |
 | `script.js` | `VOICE` (who reads it: see Voice below) and `LINES` (`{ id, text }`, one per line) |
 | `timeline.js` | `buildTimeline({ plan, voice, script, beat, offset })`, exporting `FPS`, `SCENES`, `SPOKEN`, `TOTAL_SECONDS`, `TOTAL_FRAMES`, `scene`, `beatFrame`. Optionally `MUSIC_EDIT` for `edit-music.mjs`. |
 | `vo-data.js` | Written by `voice.mjs`: each recorded line's text, length and word timings. Starts as `{}`. |
-| `theme.ts` | `THEME`, the film's `Theme` (see the kit) |
+| `theme.ts` | `THEME`, the film's `Theme` (see the kit). The template starts it as the house look, `DEFAULT_THEME`. |
 | `Film.tsx` | The kit's `<Film>` with the timeline, `{ sceneId: Component }`, the theme and the sound |
 | `index.tsx` | The compositions (`<Folder>` and one `<Composition>` per format), registered in `src/Root.tsx` |
 | `scenes/*.tsx` | One component per scene id |
@@ -86,10 +86,10 @@ It returns:
 | Component | Props (main) | What |
 |---|---|---|
 | `Film` | `timeline, scenes, theme, audio, music?, musicLevel?, sfxGain?, captions?, glow?, backdrop?` | The whole film: theme, backdrop, scenes on Sequences, voice, ducked music, captions |
-| `Theme`, `ThemeProvider`, `useTheme`, `DEFAULT_THEME` | | The look: `dark, bg, ink, soft, faint, line, accent, onAccent, accentSoft, glow[2], card{bg,ink,soft,line,sunken}, font, display, mono, radius, shadow` |
+| `Theme`, `ThemeProvider`, `useTheme`, `DEFAULT_THEME` | | The look: `dark, bg, ink, soft, faint, line, accent, onAccent, accentSoft, glow[2], card{bg,ink,soft,line,sunken}, font, display, mono, radius, shadow`. `DEFAULT_THEME` is the house look for subjects without one: Prodo's light palette (`#f5f6f8` page, white cards, `#15171c` ink, `#2f45c5` accent, lilac and coral lights), Plus Jakarta Sans. |
 | `Backdrop` | `glow, grid, grain` | Drifting lights, dot grid, grain, vignette |
 | `Grain`, `Flash` | `opacity`; `at, dur, color, strength` | Film grain; a burst of light on a cut |
-| `SceneShell` | `enter, leave, inFrames, outFrames, drift` | A scene's way in and out (`fade, rise, zoom, push, drop, whipL, whipR, none`) and its camera push |
+| `SceneShell` | `enter, leave, inFrames, outFrames, drift` | A scene's way in and out (`fade, rise, zoom, push, drop, whipL, whipR, none`) and its camera push. The film's opening scene skips its way in, so frame 0 (the thumbnail) never starts from nothing. |
 | `Area` | `gap, style` | Where content sits: the frame, or above the captions |
 | `Headline` | `words (string or voice words), at, stagger, size, accent[], color, weight, align, maxWidth` | Words rising in, staggered or on the voice |
 | `Slam` | `at, size, color` | Words slamming in on a hit |
@@ -113,10 +113,11 @@ It returns:
 | Command | What | Cost |
 |---|---|---|
 | `npm run new <name>` | A new film from the template, registered | Free |
-| `node scripts/stills.mjs <film> [frames…] [--every s] [--id]` | PNGs in `out/stills/<id>/`, sheets in `out/<id>-sheet-N.jpg` | Free |
+| `node scripts/stills.mjs <film> [frames…] [--every s] [--id]` | PNGs in `out/stills/<id>/`, sheets in `out/<id>-sheet-N.jpg`, then the timeline's pacing (gaps in the voice, how much of the film it covers) | Free |
 | `node scripts/render.mjs <film> [--id] [--concurrency]` | `out/<id>.mp4`, then finish | Free |
-| `node scripts/finish.mjs <film> [--id] [--name]` | −14 LUFS into `renders/`, review sheet, voice-over-sound check | Free |
+| `node scripts/finish.mjs <film> [--id] [--name]` | −14 LUFS into `renders/`, a review sheet (a frame a second), the voice over the sound, and what to fix: a nearly empty first frame, near-empty stretches, 3 s or more with nothing new on screen, gaps in the voice, silence between lines | Free |
 | `node scripts/frames.mjs <video> [--every] [--from] [--to]` | A reference video's cuts, shot lengths and contact sheets | Free |
+| `node scripts/bed.mjs <film> [--mood calm\|bright\|drive] [--bpm] [--key] [--intro bars] [--seconds] [--out] [--force]` | A music bed made from code (chords, bass, a plucked arpeggio, light drums, a build and a held final chord) as long as the film, into `music.mp3` and `beats.json`, first beat at 0. Prints the beat for `timeline.js`. Keeps a track that isn't a bed unless `--force`. | Free |
 | `node scripts/analyze-music.mjs <film or file>` | Tempo, first beat, beats.json, loudness by second | Free |
 | `node scripts/edit-music.mjs <film>` | Cuts the music to `MUSIC_EDIT` (`[{ from, to, at }]`) into `music-edit.wav` | Free |
 | `node scripts/sfx.mjs` | Remakes the synthesized sound effects | Free |

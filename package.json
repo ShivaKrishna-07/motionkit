@@ -13,6 +13,7 @@
     "finish": "node scripts/finish.mjs",
     "voice": "node scripts/voice.mjs",
     "voices": "node scripts/voices.mjs",
+    "bed": "node scripts/bed.mjs",
     "music": "node scripts/music.mjs",
     "analyze-music": "node scripts/analyze-music.mjs",
     "edit-music": "node scripts/edit-music.mjs",

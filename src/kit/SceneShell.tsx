@@ -1,8 +1,10 @@
 // A scene's way in and way out, and the camera's slow push while it plays. Wrap each scene in it: cuts then
 // feel designed (a whip, a zoom through, a rise) instead of a jump, and nothing on screen is ever fully still.
-import type { ReactNode } from "react";
+// The film's opening scene has no way in: its first frame is the thumbnail, so it must not start from nothing.
+import { useContext, type ReactNode } from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { BlurX, IN, mix, OUT, prog } from "../engine/motion";
+import { SceneStart } from "../engine/film";
 import { useLayout } from "../engine/layout";
 
 /**
@@ -32,7 +34,8 @@ export function SceneShell({
   const f = useCurrentFrame();
   const { durationInFrames: d } = useVideoConfig();
   const { width, u } = useLayout();
-  const a = enter === "none" ? 1 : prog(f, 0, inFrames, OUT);
+  const opening = useContext(SceneStart) === 0;
+  const a = enter === "none" || opening ? 1 : prog(f, 0, inFrames, OUT);
   const b = leave === "none" ? 0 : prog(f, d - outFrames, outFrames, IN);
 
   let x = 0;

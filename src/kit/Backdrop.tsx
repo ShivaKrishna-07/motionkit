@@ -20,8 +20,8 @@ export function Backdrop({ glow = 1, grid = true, grain = true }: { glow?: numbe
   const grid38 = 38 * u;
   return (
     <AbsoluteFill style={{ background: t.bg, overflow: "hidden" }}>
-      <div style={{ position: "absolute", left: width * 0.12 + ax, top: -size * 0.25 + ay, width: size, height: size, borderRadius: 999, background: t.glow[0], opacity: (t.dark ? 0.45 : 0.3) * glow, filter: `blur(${160 * u}px)`, transform: `scale(${breathe})` }} />
-      <div style={{ position: "absolute", right: width * 0.05 + bx, bottom: -size * 0.3 + by, width: size * 0.9, height: size * 0.9, borderRadius: 999, background: t.glow[1], opacity: (t.dark ? 0.22 : 0.2) * glow, filter: `blur(${170 * u}px)` }} />
+      <div style={{ position: "absolute", left: width * 0.12 + ax, top: -size * 0.25 + ay, width: size, height: size, borderRadius: 999, background: t.glow[0], opacity: (t.dark ? 0.45 : 0.18) * glow, filter: `blur(${160 * u}px)`, transform: `scale(${breathe})` }} />
+      <div style={{ position: "absolute", right: width * 0.05 + bx, bottom: -size * 0.3 + by, width: size * 0.9, height: size * 0.9, borderRadius: 999, background: t.glow[1], opacity: (t.dark ? 0.22 : 0.14) * glow, filter: `blur(${170 * u}px)` }} />
       {grid && (
         <div
           style={{

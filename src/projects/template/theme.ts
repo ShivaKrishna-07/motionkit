@@ -1,15 +1,7 @@
-// The subject's own look. Take it from the subject, never invent it: colours from its website's CSS or logo,
-// its fonts (any Google font through @remotion/google-fonts), its card style. One accent colour.
-import { loadFont } from "@remotion/google-fonts/Inter";
+// The film's look. It starts as the house look (light, Prodo's palette; see kit/theme.tsx), which is right for a
+// subject with no look of its own. When the subject has one, take it from the subject, never invent it: colours
+// from its website's CSS or logo, its fonts (any Google font through @remotion/google-fonts), its card style, and a
+// light or dark canvas as the subject itself is. One accent colour; the two lights (glow) are soft tints near it.
 import { DEFAULT_THEME, type Theme } from "../../kit/theme";
 
-const FONT = loadFont("normal", { weights: ["500", "700", "800", "900"], subsets: ["latin"] }).fontFamily;
-
-export const THEME: Theme = {
-  ...DEFAULT_THEME,
-  accent: "#7c5cff",
-  accentSoft: "rgba(124,92,255,0.16)",
-  glow: ["#5b3cff", "#ff4f8b"],
-  font: FONT,
-  display: FONT,
-};
+export const THEME: Theme = { ...DEFAULT_THEME };

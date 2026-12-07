@@ -1,13 +1,13 @@
 // Renders chosen frames of a film as PNGs and tiles them into contact sheets, so a film can be checked at a
 // glance without rendering the video. Frames are numbers or seconds ("2.5s"); --every N takes one every N
-// seconds through the whole film. Free (local render).
+// seconds through the whole film. Then where the voice leaves dead air, from the timeline. Free (local render).
 // Usage: node scripts/stills.mjs <film> [frame | 2.5s …] [--every 2] [--id Composition]
 //   → out/stills/<id>/f0042.png and out/<id>-sheet-1.jpg …
 import fs from "node:fs";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";
-import { args, fail, loadFilm, root } from "./lib/film.mjs";
+import { args, fail, loadFilm, pacingNotes, root } from "./lib/film.mjs";
 import { contactSheets } from "./lib/media.mjs";
 
 const { plain, flags } = args();
@@ -39,3 +39,11 @@ for (const frame of frames) {
 }
 const sheets = await contactSheets(images, path.join(root, "out", `${id}-sheet`), { cols: composition.height > composition.width ? 4 : 3, width: composition.height > composition.width ? 360 : 640 });
 console.log(`\n${sheets.map((s) => path.relative(root, s)).join("\n")}`);
+
+// Pacing from the timeline (estimated until the voice is recorded), so a script too short for the film shows up
+// before anything is rendered
+const pace = film.timeline ? pacingNotes(film.timeline, { music: film.hasMusic }) : [];
+if (pace.length) {
+  console.log("\nPacing (craft.md → Pacing):");
+  for (const n of pace) console.log(`- ${n}`);
+}

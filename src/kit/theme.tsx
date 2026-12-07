@@ -2,7 +2,7 @@
 // fonts. Every kit component reads it, so a new brand is a new theme, not new components. Set it once in the
 // project's theme.ts and pass it to <Film theme={…}>.
 import { createContext, useContext, type ReactNode } from "react";
-import { loadFont } from "@remotion/google-fonts/Inter";
+import { loadFont } from "@remotion/google-fonts/PlusJakartaSans";
 import { loadFont as loadMono } from "@remotion/google-fonts/JetBrainsMono";
 
 export type Theme = {
@@ -33,27 +33,32 @@ export type Theme = {
   shadow: string;
 };
 
-const INTER = loadFont("normal", { weights: ["400", "500", "600", "700", "800", "900"], subsets: ["latin"] }).fontFamily;
+// Plus Jakarta Sans stops at 800, so a 900 in a component draws as 800
+const JAKARTA = loadFont("normal", { weights: ["400", "500", "600", "700", "800"], subsets: ["latin"] }).fontFamily;
 const MONO = loadMono("normal", { weights: ["500", "700"], subsets: ["latin"] }).fontFamily;
 
-/** Used when a film sets no theme: a dark canvas, light cards and a violet accent */
+/**
+ * The house look, for any film whose subject has no look of its own: Prodo's light palette. A soft grey page,
+ * white cards lifted by a three-layer shadow, near-black ink, one deep blue accent, Plus Jakarta Sans, and two
+ * faint lights (the accent's light tint and Prodo's coral). Clean and calm, so the subject's content carries it.
+ */
 export const DEFAULT_THEME: Theme = {
-  dark: true,
-  bg: "#08090d",
-  ink: "#f4f5f8",
-  soft: "#b6bbc8",
-  faint: "#6d7383",
-  line: "rgba(255,255,255,0.12)",
-  accent: "#7c5cff",
+  dark: false,
+  bg: "#f5f6f8",
+  ink: "#15171c",
+  soft: "#555b69",
+  faint: "#8a909c",
+  line: "#e2e5eb",
+  accent: "#2f45c5",
   onAccent: "#ffffff",
-  accentSoft: "rgba(124,92,255,0.16)",
-  glow: ["#5b3cff", "#ff4f8b"],
-  card: { bg: "#ffffff", ink: "#14161b", soft: "#5a6070", line: "#e3e6ec", sunken: "#f3f4f7" },
-  font: INTER,
-  display: INTER,
+  accentSoft: "#edf0fc",
+  glow: ["#7b8cf5", "#ff7a59"],
+  card: { bg: "#ffffff", ink: "#15171c", soft: "#555b69", line: "#e2e5eb", sunken: "#f5f6f8" },
+  font: JAKARTA,
+  display: JAKARTA,
   mono: MONO,
-  radius: 18,
-  shadow: "0 40px 90px rgba(0,0,0,0.45), 0 10px 26px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.06)",
+  radius: 16,
+  shadow: "0 40px 90px rgba(21,23,28,0.14), 0 12px 28px rgba(21,23,28,0.08), 0 0 0 1px rgba(21,23,28,0.05)",
 };
 
 const ThemeContext = createContext<Theme>(DEFAULT_THEME);

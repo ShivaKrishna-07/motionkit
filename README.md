@@ -5,7 +5,7 @@ Motion graphics videos written in code. Every frame is React ([Remotion](https:/
 It's built to be driven by an AI coding agent (Claude Code, Codex or anything else that reads `AGENTS.md`). You describe the video, the agent writes the scenes, and the repo gives it:
 
 - **A clock:** each scene's length comes from the voice-over's word timings. Animations are placed on spoken words, and cuts land on the music's beat. Re-record a line and everything moves with it.
-- **A kit:** themed components that work in 16:9, 9:16 and 1:1:
+- **A kit:** themed components that work in 16:9, 9:16 and 1:1, with a clean light house look (Prodo's palette) for subjects that have no look of their own:
   - kinetic type;
   - phone and browser frames;
   - a cursor that clicks on cue;
@@ -22,7 +22,8 @@ It's built to be driven by an AI coding agent (Claude Code, Codex or anything el
   - prepare footage: trim, reframe, stabilise, denoise, grade, speed, cut silences;
   - transcribe;
   - export to web MP4, WebM, GIF, WebP, ProRes and posters.
-- **Scripts** for the rest: music and beat detection, review stills, rendering, loudness, and studying a reference video.
+- **Music:** a bed made from code (calm, bright or drive, at any tempo, on the film's beat), free; or your own track with beat detection; or ElevenLabs music.
+- **Scripts** for the rest: review stills, rendering, loudness, a final check for dead air, empty frames and scenes that sit still, and studying a reference video.
 - **Instructions:** `AGENTS.md` (the process and the quality bar) and [docs/craft.md](docs/craft.md) (motion design know-how). Together they mean a one-line request still gets a designed video, not a template.
 
 ## Setup
@@ -43,7 +44,9 @@ npm run studio    # opens Remotion Studio: pick a film and scrub through it
 
 For ElevenLabs voice or music, copy `.env.example` to `.env` and add your key. Everything else works without it.
 
-`showcase` is a 32-second film about motionkit itself, voiced by Kokoro, in all three formats. It's the best one to open first.
+`showcase` is a 32-second film about motionkit itself, voiced by Kokoro over a bed from `bed.mjs`, in all three formats. It's the best one to open first.
+
+`prep`, `instant` and `automail` are investor pitch films (about a minute each, 16:9) for three apps, made with only free tools: a Kokoro voice, a Mixkit track cut to the film with `MUSIC_EDIT`, and the shared sound effects. The Mixkit tracks aren't in git; each film's `public/<film>/README.md` says which track to download.
 
 ## Make a video
 
@@ -56,10 +59,10 @@ The agent follows `AGENTS.md`:
 1. Brief.
 2. Script and storyboard (you approve).
 3. Build the scenes.
-4. Review stills (you approve).
+4. Review stills (you approve). Frames are fixed here, where it's quick.
 5. Voice.
 6. Music.
-7. Render.
+7. Render, once. The agent hands it over with the finish report and renders again only if you ask.
 
 By hand, the same steps:
 
@@ -68,6 +71,7 @@ npm run new my-video                         # copies src/projects/template and 
 # edit src/projects/my-video/script.js (voice lines and voice), timeline.js (scenes), theme.ts, scenes/*.tsx
 node scripts/stills.mjs my-video --every 1.5 # contact sheets in out/ to review
 node scripts/voice.mjs my-video              # records the voice (Kokoro: free; ElevenLabs: shows the cost first)
+node scripts/bed.mjs my-video --mood bright  # music made from code, on the beat (free)
 node scripts/render.mjs my-video             # → renders/my-video.mp4, levelled to -14 LUFS
 node scripts/render.mjs my-video --id MyVideo-Vertical
 node scripts/export.mjs my-video --web --gif # a small MP4 for websites, a GIF
@@ -120,6 +124,7 @@ Looks: `clean`, `punchy`, `warm`, `cool`, `film`, `moody`, `mono`. `footage.mjs`
 | `node scripts/footage.mjs <clip> [options]` | Prepare footage (all options are in the file's header) | Free |
 | `node scripts/transcribe.mjs <file> [--srt]` | Words with times, and subtitles | Free |
 | `node scripts/frames.mjs <video>` | Study a reference video: its cuts, shot lengths and frames | Free |
+| `node scripts/bed.mjs <film> [--mood calm\|bright\|drive] [--bpm] [--key]` | A music bed made from code, as long as the film and on its beat | Free |
 | `node scripts/analyze-music.mjs <film or file>` | Tempo, first beat and loudness of a track | Free |
 | `node scripts/edit-music.mjs <film>` | Cut the music to fit the film | Free |
 | `node scripts/music.mjs <film> [--yes]` | ElevenLabs music from a composition plan | Paid with `--yes` |
@@ -140,9 +145,9 @@ docs/craft.md        motion design guide: story shapes, pacing, type, motion, so
 docs/toolkit.md      reference: every helper, component and script
 src/engine/          timing (buildTimeline, transcriptLines), motion helpers, sound (Sfx, Voice, ducking), layout
 src/kit/             themed components, the Film shell, Footage and Photo with looks
-src/projects/        one folder per film: template/, showcase/, prodo/ (media not in git)
+src/projects/        one folder per film: template/, showcase/, prodo/ (media not in git), prep/, instant/, automail/
 public/sfx/          shared sound effects; public/<film>/ each film's media, footage and audio
-scripts/             the commands above; scripts/lib/ ffmpeg, whisper, Kokoro and the aligner
+scripts/             the commands above; scripts/lib/ ffmpeg, whisper, Kokoro, the aligner and the picture checks
 .cache/              tools and models from npm run setup (not in git)
 out/, renders/       review images and raw renders; finished videos (neither in git)
 ```
@@ -160,4 +165,6 @@ out/, renders/       review images and raw renders; finished videos (neither in 
   - `k-*` are [Kenney](https://kenney.nl)'s interface sounds (CC0).
   - `whoosh`, `whip`, `mouse-click`, `switch`, `page-turn` and `shutter-modern` come from Remotion's sound effects (CC0).
   - The rest were synthesized by `scripts/sfx.mjs`.
+- **Music beds** from `scripts/bed.mjs` are synthesized from plain maths in this repo: free to use anywhere.
+- **Mixkit tracks** (the pitch films' music) are under the [Mixkit licence](https://mixkit.co/license/#musicFree): free in videos, commercial ones included, with no credit needed, but not to be shared as files on their own. So they're git-ignored (`public/*/audio/track.mp3` and the `music-edit.wav` cut from it); download them again from the links in each film's `public/<film>/README.md`.
 - **Media in `public/<film>/`** belongs to whoever supplied it. `public/prodo/` is git-ignored for that reason; do the same for any client's material you don't have permission to publish.

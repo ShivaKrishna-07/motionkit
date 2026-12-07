@@ -14,7 +14,7 @@ The short version:
 
 Generic videos come from generic inputs. Before designing, gather what only this subject has:
 
-- **Its look:** colours from its CSS or logo, its fonts (any Google font loads through `@remotion/google-fonts`), how its cards, buttons and radii look. Put them in `theme.ts`.
+- **Its look:** colours from its CSS or logo, its fonts (any Google font loads through `@remotion/google-fonts`), how its cards, buttons and radii look, and whether it is light or dark. Put them in `theme.ts`. A subject with no look of its own keeps the house look the template starts with (`DEFAULT_THEME`: Prodo's light palette, a soft grey page, white cards, one deep blue accent). Never default to a dark canvas with neon glows; it reads as a template.
 - **Its product:** real screenshots in a `PhoneFrame` or `BrowserWindow`, or better, its UI rebuilt as components with its own tokens. Rebuilt UI can animate (fields typing, lists filling, buttons pressing), and it stays sharp at any size.
 - **Its footage and photos:** the real shop, team, product in hand, or a screen recording. Real footage beats any stock clip (see Footage and photos).
 - **Its words:** the terms its users use, its real product names and prices, its tagline.
@@ -42,17 +42,22 @@ One idea per scene. If a scene needs "and", it's two scenes.
 
 ## 3. Pacing and text
 
-- A new visual idea every **1.5–3 s**. Scenes run **3–7 s**; anything longer needs movement inside it, such as a camera push or elements arriving in turn.
+- A new visual idea every **1.5–3 s**. Scenes run **3–7 s**; anything longer needs movement inside it, such as a camera push or elements arriving in turn. A scene that sits still for 3 s or more after its line reads as a mistake (finish.mjs lists every one).
+- **The script fills the length:** about **2 words per second of film** (15 s ≈ 30 words, 30 s ≈ 60, 60 s ≈ 120–130). A short script stretched over a long film with `min` or `seconds` is the usual cause of dead air; make the film shorter instead.
+- **The voice keeps going:** the next line starts within about a second of the last one ending. Gaps over 1.5 s (3 s with music under them) feel like the video stopped; stills.mjs and finish.mjs list them.
+- **Every scene starts with something on screen.** Don't open a scene on the bare backdrop while its elements wait to enter; the first one arrives within a few frames.
 - **The hook** lands in the first 1.5 s. The first frame should already be a strong still, because it's the thumbnail.
 - **Reading time:** on-screen text needs about **0.3 s per word plus 0.5 s** fully visible.
 - **On-screen text is the punchline, not the transcript.** The voice says "What if every frame of your video was written in code?"; the screen says "Every frame. Written in code." Captions carry the full words on vertical films.
 - **Hold the end.** The call to action stays readable and still for at least 1.5 s.
-- Leave air. A beat of silence or stillness before a reveal makes the reveal land.
+- Leave air, briefly. One beat (about 0.5 s) of silence or stillness before a reveal makes the reveal land; seconds of it is dead air.
 
 ## 4. Layout and type
 
 - **Headlines are huge:** 90–170 `u`, weight 800–900, tracking −0.04 to −0.055 em, line height about 1.04.
 - **Secondary text** is 36–64 `u` in the theme's `soft` colour.
+- **Readable on a phone:** anything the viewer must read (UI labels, chips, numbers) is 28 `u` or more. A product screen fills at least two thirds of the frame's width, or the camera pushes in on the part the voice names; a whole dashboard at a third of the frame is unreadable.
+- **Vary the layout** from scene to scene (split, full-bleed, device, close-up, type-only). The same headline over a row of cards, scene after scene, looks like slides.
 - **Fonts:** use one or two at most (a display face for headlines, a text face for UI), plus mono for code.
 - **One accent colour,** used for the one thing that matters in each moment: a key word, the active item, the button. If everything is accent, nothing is.
 - **One focal point per moment.** Everything else is quieter (smaller, softer, blurred, or not there yet).
@@ -175,15 +180,22 @@ Real video makes a motion graphics film feel grounded. Handled carelessly, it ma
   - Whooshes and risers start early by their rise, about 6–10 frames for a whoosh and up to 2 s for a riser into a drop.
 - **The mix:**
   - The voice comes first.
-  - Music sits under it: `duck()` brings it down while a line plays.
+  - Music plays under the whole film and `duck()` brings it down while a line plays. A voiced film without music goes silent in every pause, which sounds like a dropout. Use the user's track, a free library track (see Free music below), or make a bed: `node scripts/bed.mjs <film> --mood bright` (`calm` for explainers and stories, `drive` for ads; free, ours, on the beat).
+  - Music is never louder than the voice. In finish.mjs, "between lines" should be at least about 6 dB under "while the voice speaks"; closer than that and the music fights the voice in every pause.
   - Sound effects go through one bus (`sfxGain`) and drop a further 9 dB under words.
   - One silent beat before the drop makes the drop hit.
+- **Free music:**
+  - [Mixkit](https://mixkit.co/free-stock-music/) tracks are free for commercial and personal videos with no credit needed. Its licence doesn't allow sharing the files on their own, so a public repo git-ignores them and says where each came from.
+  - Browse by mood with the tag pages (`mixkit.co/free-stock-music/tag/<tag>/`, such as `corporate`, `upbeat`, `tech`, `inspiring`). Each track has an id, and its file is `https://assets.mixkit.co/music/<id>/<id>.mp3`.
+  - Pick by tone: steady and warm for a product story, a bright house or tech groove for a fast app, something calm and confident for trust. Avoid tracks with vocals; they fight the voice-over.
+  - Fit it to the film with `analyze-music.mjs` and `MUSIC_EDIT`: keep the intro under the hook, cut whole bars so the drop lands on the reveal (the product's name), and end on a held chord with the last frame.
 - **Choosing the voice:**
   - Kokoro (free) is good for drafts and for most social videos. Its best voices are `af_heart`, `af_bella` and `bf_emma`; the male voices are weaker.
   - ElevenLabs (paid) sounds the most human. Use it for launches and anything with emotion.
   - The user's own voice is the most authentic for a personal brand.
   - A brisk read (Kokoro `speed` 1.05–1.1, ElevenLabs `speed` 1.02–1.05) suits motion graphics.
-- **Loudness:** finish.mjs levels to −14 LUFS, the streaming standard. If it flags a line where something is "over" the voice, lower that effect.
+  - Check names by ear: transcribe the lines with names or unusual words (`transcribe.mjs`) and compare with the script. If a name comes out wrong, write it the way it sounds ("Auto Mail" for AutoMail); the screen still shows the real spelling.
+- **Loudness:** finish.mjs levels to −14 LUFS, the streaming standard. If it flags a line where something is "over" the voice (more than 4 dB), lower that effect. Get the levels right in the code before the render; one render is the plan.
 - **The sound effects in `public/sfx/`:**
 
   | For | Sounds |
@@ -225,6 +237,7 @@ For each sheet (`node scripts/stills.mjs <film> --every 1.5`, plus frames at key
 - [ ] Is the accent used for one thing per moment?
 - [ ] Does it look like *this* subject?
 - [ ] Is the first frame a good thumbnail? Does the last hold the call to action?
+- [ ] Does any scene sit still for 3 s or more, or open on an empty backdrop? Does the script fill the film, with no long gaps in the voice?
 - [ ] Mid-transition frames should look intentional (blur, smear), not broken.
 - [ ] Have you checked every registered format (`--id <Name>-Vertical`, `-Square`)? Vertical: is the bottom third clear for captions?
 - [ ] At key words, is the move on the word? Check the word's frame and +6.
@@ -237,4 +250,7 @@ For each sheet (`node scripts/stills.mjs <film> --every 1.5`, plus frames at key
 - Too much on screen at once, all arriving together.
 - Slow, linear fades: everything feels heavy. Use `OUT` and springs.
 - No sound on visual hits, or effects so loud they cover words.
+- No music, so every pause in the voice is silence.
+- A script too short for the length, stretched with `min` or `seconds` until each scene holds for seconds with nothing new.
+- A whole product screen shrunk into the middle of the frame, too small to read.
 - Saying it's done without looking at the stills.
